@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce</title>
+    <style>
+        :root {
+            --primary-color: #e67e22;
+            --fase1-color: #ff6b6b;
+            --fase2-color: #f39c12;
+            --fase3-color: #9b59b6;
+            --bg-color: #fdf2e9;
+            --text-color: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Controle de Telas */
+        .tela { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 900px; }
+        .tela.ativa { display: flex; }
+
+        header { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .instructions { background-color: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; font-size: 1.1em; margin-bottom: 20px; width: 100%; }
+
+        /* Estilos Gerais de Botão */
+        button, .btn {
+            background-color: var(--primary-color); color: white; border: none; padding: 12px 30px; font-size: 1.1em;
+            border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.2s, transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.2); text-decoration: none;
+        }
+        button:hover, .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* TELA MENU */
+        #tela-menu h1 { color: var(--primary-color); font-size: 3em; }
+        .menu-box { background: white; padding: 40px; border-radius: 15px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); }
+        .menu-box p { font-size: 1.2em; color: #7f8c8d; margin-bottom: 30px; line-height: 1.5; }
+
+        /* FASE 1: MAPA */
+        #tela-fase1 h1 { color: var(--fase1-color); }
+        .f1-regions { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; width: 100%; }
+        .f1-dropzone { background: #fff; border: 3px dashed #ccc; border-radius: 10px; width: 150px; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .f1-dropzone.drag-over { background: #e8f8f5; border-color: #1abc9c; transform: scale(1.05); }
+        .f1-dropzone h3 { margin: 0 0 5px 0; color: #7f8c8d; font-size: 1.1em; }
+        .f1-sweets { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; padding: 15px; background: rgba(255,255,255,0.5); border-radius: 10px; margin-top: 20px;}
+        .f1-item { background: var(--fase1-color); color: white; padding: 10px 15px; border-radius: 30px; cursor: grab; font-weight: bold; user-select: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .f1-dropzone .f1-item { margin-top: 5px; cursor: default; }
+
+        /* FASE 2: RECEITA */
+        #tela-fase2 h1 { color: var(--fase2-color); }
+        .f2-structure { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 600px; }
+        .f2-dropzone { background: #fff; border: 3px dashed #bdc3c7; border-radius: 10px; padding: 15px; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .f2-dropzone.drag-over { background: #fcf3cf; border-color: var(--fase2-color); }
+        .f2-dropzone h3 { margin: 0 0 10px 0; color: #7f8c8d; font-size: 1.2em; text-transform: uppercase; }
+        .f2-pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+        .f2-piece { background: var(--fase2-color); color: white; padding: 15px; border-radius: 8px; cursor: grab; font-size: 1.1em; box-shadow: 0 4px 6px rgba(0,0,0,0.2); text-align: center; max-width: 250px; }
+        .f2-dropzone .f2-piece { background: #fff; color: var(--text-color); border: 2px solid var(--fase2-color); box-shadow: none; width: 90%; max-width: none; cursor: default; }
+        
+        .interactive-word { display: inline-block; cursor: pointer; padding: 2px 5px; border-radius: 4px; border: 1px dotted #ccc; margin: 2px; }
+        .interactive-word.found { background: var(--success); color: white; border-color: var(--success); font-weight: bold; pointer-events: none; }
+        .verb-instruction { display: none; background: #3498db; color: white; padding: 15px; border-radius: 8px; text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 20px; animation: pulse 2s infinite; width: 100%; }
+
+        /* FASE 3: MATEMÁTICA */
+        #tela-fase3 h1 { color: var(--fase3-color); }
+        .progress-badge { background: var(--fase3-color); color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; display: inline-block;}
+        .f3-board { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; width: 100%; }
+        .recipe-card { background: #fff; border-radius: 15px; padding: 20px; width: 300px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .recipe-card h2 { text-align: center; color: var(--fase3-color); border-bottom: 2px dashed #bdc3c7; padding-bottom: 10px; margin-top:0;}
+        .ingredient-line { display: flex; align-items: center; margin: 15px 0; font-size: 1.1em; }
+        .number-box { background: #ecf0f1; padding: 5px 10px; border-radius: 5px; font-weight: bold; margin-right: 10px; color: #34495e; min-width: 25px; text-align: center; }
+        .math-input { width: 50px; padding: 8px; font-size: 1.1em; border: 2px solid var(--fase3-color); border-radius: 5px; margin-right: 10px; text-align: center; font-weight: bold; outline: none; }
+        .cooking-area { text-align: center; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 20px; width: 100%; max-width: 600px;}
+        .pot-container { font-size: 4em; margin: 10px 0; }
+        
+        /* UTILIDADES E MODAL */
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(-5px, 5px); } 50% { transform: translate(5px, -5px); } 75% { transform: translate(-5px, -5px); } }
+        .shake { animation: shake 0.4s infinite; }
+
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 999; }
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: left; z-index: 1000; border-top: 8px solid var(--primary-color); max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal h2 { margin-top: 0; text-align: center; }
+        .modal p { line-height: 1.5; font-size: 1.1em; color: #34495e; }
+        .modal-btn-container { text-align: center; margin-top: 20px; }
+        
+        footer { margin-top: auto; padding: 20px; text-align: center; font-size: 0.9em; color: #7f8c8d; background: transparent; width: 100%; }
+        footer a { color: var(--primary-color); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="tela-menu" class="tela ativa">
+        <div class="menu-box">
+            <h1>Expedição Brasil Doce 🍬</h1>
+            <p>Bem-vindo à nossa viagem culinária!<br>Prepare-se para explorar as regiões, organizar receitas e testar seus conhecimentos matemáticos na cozinha.</p>
+            <button onclick="mudarTela('tela-fase1')" style="font-size: 1.3em; padding: 15px 40px;">Iniciar Expedição</button>
+        </div>
+    </div>
+
+    <div id="tela-fase1" class="tela">
+        <header>
+            <h1>O Mapa dos Sabores 🗺️</h1>
+            <div class="instructions"><strong>Missão:</strong> Arraste os doces abaixo para a sua região de origem cultural.</div>
+        </header>
+        <div class="f1-regions">
+            <div class="f1-dropzone" data-region="norte"><h3>Norte</h3></div>
+            <div class="f1-dropzone" data-region="nordeste"><h3>Nordeste</h3></div>
+            <div class="f1-dropzone" data-region="centro-oeste"><h3>Centro-Oeste</h3></div>
+            <div class="f1-dropzone" data-region="sudeste"><h3>Sudeste</h3></div>
+            <div class="f1-dropzone" data-region="sul"><h3>Sul</h3></div>
+        </div>
+        <div class="f1-sweets">
+            <div class="f1-item" draggable="true" data-target="nordeste">Cocada</div>
+            <div class="f1-item" draggable="true" data-target="sul">Cuca</div>
+            <div class="f1-item" draggable="true" data-target="sudeste">Brigadeiro</div>
+            <div class="f1-item" draggable="true" data-target="norte">Doce de Cupuaçu</div>
+            <div class="f1-item" draggable="true" data-target="centro-oeste">Doce de Pequi</div>
+        </div>
+    </div>
+
+    <div id="tela-fase2" class="tela">
+        <header>
+            <h1>O Caos na Cozinha 🍳</h1>
+            <div class="instructions" id="f2-instrucao"><strong>Missão:</strong> A receita misturou tudo! Arraste os blocos para organizar a estrutura do texto.</div>
+            <div class="verb-instruction" id="f2-instrucao-verbos">Ótimo! Agora, CLIQUE em 2 VERBOS DE AÇÃO no Modo de Preparo.</div>
+        </header>
+        <div class="f2-structure">
+            <div class="f2-dropzone" data-accept="titulo"><h3>Título</h3></div>
+            <div class="f2-dropzone" data-accept="ingredientes"><h3>Ingredientes</h3></div>
+            <div class="f2-dropzone" data-accept="preparo"><h3>Modo de Preparo</h3></div>
+        </div>
+        <div class="f2-pieces" id="f2-banco-pecas">
+            <div class="f2-piece" draggable="true" data-type="preparo" id="f2-peca-preparo">
+                Misture todos os ingredientes em uma panela. Leve ao fogo baixo e mexa continuamente até que a mistura comece a desgrudar do fundo da panela. Depois deixe esfriar e modele bolinhas.
+            </div>
+            <div class="f2-piece" draggable="true" data-type="titulo"><strong>Brigadeiro</strong></div>
+            <div class="f2-piece" draggable="true" data-type="ingredientes">1 lata de leite condensado<br>1 colher de manteiga<br>3 colheres de chocolate em pó</div>
+        </div>
+    </div>
+
+    <div id="tela-fase3" class="tela">
+        <header>
+            <h1>O Desafio da Proporção 🧮</h1>
+            <div class="progress-badge" id="f3-progresso">Desafio 1 de 6</div>
+            <div class="instructions" id="f3-historia"></div>
+        </header>
+        <div class="f3-board">
+            <div class="recipe-card">
+                <h2>Receita Original</h2>
+                <div id="f3-ingredientes-originais"></div>
+            </div>
+            <div class="recipe-card" style="border: 3px solid var(--fase3-color);">
+                <h2 id="f3-titulo-alvo">A Nossa Receita</h2>
+                <div id="f3-ingredientes-alvo"></div>
+            </div>
+        </div>
+        <div class="cooking-area">
+            <div class="pot-container" id="f3-panela">🥘</div>
+            <button class="btn" onclick="f3Cozinhar()" style="background:var(--fase3-color);">Misturar e Cozinhar!</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="global-overlay"></div>
+    <div class="modal" id="global-modal">
+        <h2 id="modal-titulo"></h2>
+        <div id="modal-conteudo"></div>
+        <div class="modal-btn-container">
+            <button id="modal-btn"></button>
+        </div>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>
+        Prof. Me. Christopher De Andrade Cardoso | <a href="https://www.youtube.com/@razoesfilosoficas" target="_blank">Canal Razões Filosóficas</a>
+    </footer>
+
+    <script>
+        // --- NAVEGAÇÃO SPA ---
+        function mudarTela(idTela) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(idTela).classList.add('ativa');
+            window.scrollTo(0, 0);
+        }
+
+        function abrirModal(titulo, htmlConteudo, textoBotao, cor, acaoBotao) {
+            document.getElementById('modal-titulo').innerText = titulo;
+            document.getElementById('modal-titulo').style.color = cor;
+            document.getElementById('global-modal').style.borderTopColor = cor;
+            document.getElementById('modal-conteudo').innerHTML = htmlConteudo;
+            
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = textoBotao;
+            btn.style.backgroundColor = cor;
+            btn.onclick = () => {
+                fecharModal();
+                if(acaoBotao) acaoBotao();
+            };
+
+            document.getElementById('global-overlay').style.display = 'block';
+            document.getElementById('global-modal').style.display = 'block';
+        }
+
+        function fecharModal() {
+            document.getElementById('global-overlay').style.display = 'none';
+            document.getElementById('global-modal').style.display = 'none';
+        }
+
+        // --- LÓGICA FASE 1 ---
+        let f1Acertos = 0;
+        const f1Mensagens = {
+            'nordeste': '<p><strong>Cocada (Nordeste):</strong> Raízes africanas, criada no período colonial usando coco e melaço da cana-de-açúcar.</p>',
+            'sul': '<p><strong>Cuca (Sul):</strong> Herança dos imigrantes alemães, movimenta a economia e o turismo rural da região.</p>',
+            'sudeste': '<p><strong>Brigadeiro (Sudeste):</strong> Criado nos anos 1940 em São Paulo. Hoje impulsiona uma gigante indústria de festas e docerias.</p>',
+            'norte': '<p><strong>Cupuaçu (Norte):</strong> O extrativismo sustentável dessa fruta gera bioeconomia e renda para comunidades amazônicas.</p>',
+            'centro-oeste': '<p><strong>Pequi (Centro-Oeste):</strong> O "ouro do cerrado". Essencial para a culinária e para a preservação do bioma local.</p>'
+        };
+
+        // Configura Drag & Drop Geral
+        let itemArrastado = null;
+        document.addEventListener('dragstart', e => { if(e.target.draggable) { itemArrastado = e.target; e.target.style.opacity = '0.5'; } });
+        document.addEventListener('dragend', e => { if(e.target.draggable) { itemArrastado = null; e.target.style.opacity = '1'; } });
+
+        // Dropzones Fase 1
+        document.querySelectorAll('.f1-dropzone').forEach(zone => {
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+            zone.addEventListener('drop', e => {
+                e.preventDefault(); zone.classList.remove('drag-over');
+                if (!itemArrastado || !itemArrastado.classList.contains('f1-item')) return;
+                
+                if (itemArrastado.dataset.target === zone.dataset.region) {
+                    zone.appendChild(itemArrastado);
+                    itemArrastado.draggable = false;
+                    f1Acertos++;
+                    abrirModal("Muito Bem! 🎉", f1Mensagens[itemArrastado.dataset.target], "Continuar", "#1abc9c", () => {
+                        if(f1Acertos === 5) {
+                            abrirModal("Fase 1 Concluída! 🏆", "<p style='text-align:center'>Você completou o Mapa dos Sabores do Brasil! Pronto para a cozinha?</p>", "Ir para Fase 2", "#ff6b6b", () => mudarTela('tela-fase2'));
+                        }
+                    });
+                } else {
+                    itemArrastado.style.backgroundColor = '#e74c3c';
+                    setTimeout(() => itemArrastado.style.backgroundColor = 'var(--fase1-color)', 500);
+                }
+            });
+        });
+
+        // --- LÓGICA FASE 2 ---
+        let f2PecasEncaixadas = 0;
+        let f2VerbosAchados = 0;
+
+        document.querySelectorAll('.f2-dropzone').forEach(zone => {
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+            zone.addEventListener('drop', e => {
+                e.preventDefault(); zone.classList.remove('drag-over');
+                if (!itemArrastado || !itemArrastado.classList.contains('f2-piece')) return;
+
+                if (itemArrastado.dataset.type === zone.dataset.accept) {
+                    zone.appendChild(itemArrastado);
+                    itemArrastado.draggable = false;
+                    f2PecasEncaixadas++;
+                    if(f2PecasEncaixadas === 3) iniciarFase2Verbos();
+                } else {
+                    itemArrastado.style.backgroundColor = '#e74c3c';
+                    setTimeout(() => itemArrastado.style.backgroundColor = 'var(--fase2-color)', 500);
+                }
+            });
+        });
+
+        function iniciarFase2Verbos() {
+            document.getElementById('f2-banco-pecas').style.display = 'none';
+            document.getElementById('f2-instrucao').style.display = 'none';
+            document.getElementById('f2-instrucao-verbos').style.display = 'block';
+
+            const caixaPreparo = document.getElementById('f2-peca-preparo');
+            caixaPreparo.innerHTML = `
+                <span class="interactive-word" data-isverb="true" onclick="f2ChecarVerbo(this)">Misture</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">todos</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">os</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">ingredientes...</span> 
+                <span class="interactive-word" data-isverb="true" onclick="f2ChecarVerbo(this)">Leve</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">ao</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">fogo</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">e</span> 
+                <span class="interactive-word" data-isverb="true" onclick="f2ChecarVerbo(this)">mexa</span> 
+                <span class="interactive-word" onclick="f2ChecarVerbo(this)">continuamente.</span>
+            `;
+        }
+
+        window.f2ChecarVerbo = function(element) {
+            if (element.dataset.isverb === 'true') {
+                element.classList.add('found');
+                f2VerbosAchados++;
+                if(f2VerbosAchados === 2) {
+                    abrirModal("Estrutura Perfeita! 📖", "<p>Você organizou a receita e encontrou os verbos de ação que dão as instruções claras.</p>", "Ir para Fase 3 (Matemática)", "#f39c12", () => {
+                        mudarTela('tela-fase3');
+                        f3CarregarFase();
+                    });
+                }
+            } else {
+                element.style.backgroundColor = '#e74c3c'; element.style.color = 'white';
+                setTimeout(() => { element.style.backgroundColor = ''; element.style.color = ''; }, 500);
+            }
+        };
+
+        // --- LÓGICA FASE 3 ---
+        const f3Desafios = [
+            { nome: "Brigadeiro", hist: "A receita rende pouco. Calcule o <strong>DOBRO (x2)</strong>!", alvo: "Receita (Dobro)", mult: 2, ing: [{n: "lata(s) de Leite Condensado", q: 1}, {n: "colher(es) de Manteiga", q: 1}, {n: "colheres de Chocolate", q: 3}] },
+            { nome: "Cocada", hist: "Festa na escola! Precisamos do <strong>TRIPLO (x3)</strong>.", alvo: "Receita (Triplo)", mult: 3, ing: [{n: "cocos ralados", q: 2}, {n: "xícaras de Açúcar", q: 2}, {n: "xícara(s) de Água", q: 1}] },
+            { nome: "Cuca", hist: "A receita é grande. Faça só a <strong>METADE (÷2)</strong>.", alvo: "Receita (Metade)", mult: 0.5, ing: [{n: "ovos", q: 4}, {n: "xícaras de Farinha", q: 4}, {n: "colheres de Manteiga", q: 2}] },
+            { nome: "Pequi", hist: "Vamos fazer o <strong>QUÁDRUPLO (x4)</strong> para a feira.", alvo: "Receita (x4)", mult: 4, ing: [{n: "caroços de Pequi", q: 10}, {n: "xícaras de Açúcar", q: 2}, {n: "litro(s) de Água", q: 1}] },
+            { nome: "Cupuaçu", hist: "Temos pouca polpa. Faça apenas <strong>UM TERÇO (÷3)</strong>.", alvo: "Receita (1/3)", mult: 0.3333, ing: [{n: "g de Polpa", q: 300}, {n: "latas de Creme", q: 3}, {n: "colheres de Açúcar", q: 6}] },
+            { nome: "Milho", hist: "Festa gigante! Multiplique a receita por <strong>CINCO (x5)</strong>!", alvo: "Receita (x5)", mult: 5, ing: [{n: "espigas de Milho", q: 3}, {n: "xícara(s) de Leite", q: 1}, {n: "colheres de Manteiga", q: 2}] }
+        ];
+
+        let f3Atual = 0;
+
+        function f3CarregarFase() {
+            const d = f3Desafios[f3Atual];
+            document.getElementById('f3-progresso').innerText = `Desafio ${f3Atual + 1} de 6: ${d.nome}`;
+            document.getElementById('f3-historia').innerHTML = d.hist;
+            document.getElementById('f3-titulo-alvo').innerText = d.alvo;
+            document.getElementById('f3-panela').innerHTML = "🥘";
+
+            let origHTML = ''; let alvoHTML = '';
+            d.ing.forEach((ing, i) => {
+                origHTML += `<div class="ingredient-line"><span class="number-box">${ing.q}</span> ${ing.n}</div>`;
+                let esperado = Math.round(ing.q * d.mult);
+                alvoHTML += `<div class="ingredient-line"><input type="number" class="math-input f3-input" data-exp="${esperado}" placeholder="?"> ${ing.n}</div>`;
+            });
+            document.getElementById('f3-ingredientes-originais').innerHTML = origHTML;
+            document.getElementById('f3-ingredientes-alvo').innerHTML = alvoHTML;
+        }
+
+        window.f3Cozinhar = function() {
+            const inputs = document.querySelectorAll('.f3-input');
+            let correto = true, vazio = false;
+            
+            inputs.forEach(inp => {
+                if(inp.value === "") vazio = true;
+                if(parseInt(inp.value) !== parseInt(inp.dataset.exp)) correto = false;
+            });
+
+            if(vazio) return abrirModal("Faltam Ingredientes! 🛑", "<p>Preencha todos os campos vazios.</p>", "Voltar", "#e74c3c");
+
+            const panela = document.getElementById('f3-panela');
+            if(correto) {
+                panela.innerHTML = "✨🥘✨";
+                if(f3Atual === 5) {
+                    abrirModal("Parabéns, Chef! 🏆", "<p>Você completou todos os desafios matemáticos! O Livro de Receitas do Brasil Doce está a salvo graças a você.</p>", "Voltar ao Início", "#9b59b6", () => location.reload());
+                } else {
+                    abrirModal("Matemática Exata! 🌟", "<p>A proporção está perfeita. Sabor incrível!</p>", "Próximo Desafio", "#2ecc71", () => { f3Atual++; f3CarregarFase(); });
+                }
+            } else {
+                panela.innerHTML = "💥🥘💨";
+                panela.classList.add('shake');
+                setTimeout(() => panela.classList.remove('shake'), 500);
+                abrirModal("Deu Ruim! 🚨", "<p>Se as quantidades não mantiverem a proporção (Slide 8), a receita dá errado. Tente refazer o cálculo!</p>", "Corrigir", "#e74c3c", () => panela.innerHTML = "🥘");
+            }
+        };
+
+    </script>
+</body>
+</html>
